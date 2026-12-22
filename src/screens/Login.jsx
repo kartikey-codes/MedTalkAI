@@ -27,6 +27,11 @@ export default function Login() {
       }
   
       const { access_token, hospital_id } = await response.json();
+      // Validate the token shape before persisting it, so unsanitized
+      // response data can never poison browser storage.
+      if (typeof access_token !== 'string' || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(access_token)) {
+        throw new Error('Received an invalid access token.');
+      }
       // Store the access token in localStorage or sessionStorage
       localStorage.setItem('accessToken', access_token);
       // Redirect to dashboard
